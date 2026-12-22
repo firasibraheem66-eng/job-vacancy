@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - Google</title>
+    <!-- خطوط جوجل الرسمية -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f9fbfd; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        /* تصميم بطاقة تسجيل الدخول */
+        .container { background: white; padding: 48px 40px 36px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); width: 450px; max-width: 90%; text-align: center; }
+        h1 { margin: 0 0 10px 0; font-size: 24px; font-weight: 400; color: #202124; }
+        p { color: #5f6368; font-size: 16px; line-height: 1.5; margin-bottom: 30px; }
+        
+        /* حقل الإدخال المطابق لجوجل */
+        .input-wrapper { position: relative; margin-bottom: 20px; text-align: right; }
+        input[type="email"], input[type="password"], input[type="text"], select, textarea { 
+            width: 100%; padding: 13px 15px; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; font-size: 16px; transition: 0.2s;
+        }
+        input:focus { outline: none; border: 2px solid #1a73e8; padding: 12px 14px; }
+        
+        /* الأزرار */
+        .btn-primary { background-color: #1a73e8; color: white; border: none; padding: 12px 24px; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%; margin-top: 10px; }
+        .btn-primary:hover { background-color: #1765cc; box-shadow: 0 1px 2px rgba(60,64,67,0.3); }
+        
+        /* شعار جوجل */
+        .logo { width: 75px; margin-bottom: 10px; }
+        
+        /* سبينر التحميل */
+        #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 999; justify-content: center; align-items: center; flex-direction: column; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* تنسيق الاستمارة */
+        .form-section { text-align: right; }
+        label { display: block; margin-bottom: 5px; color: #202124; font-size: 14px; font-weight: 500; }
+        .hidden { display: none; }
+        
+        /* زر الأدمن المخفي */
+        .admin-trigger { position: absolute; top: 20px; left: 20px; cursor: pointer; opacity: 0.3; font-size: 12px; color: #5f6368; }
+        .admin-trigger:hover { opacity: 1; color: #1a73e8; }
+
+        /* لوحة التحكم */
+        .admin-panel { width: 95%; max-width: 900px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #dadce0; padding: 10px; text-align: right; vertical-align: top; }
+        th { background-color: #f1f3f4; color: #202124; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #1a73e8; text-decoration: none; font-weight: 500; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الانتظار -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <p>جاري المعالجة... يرجى الانتظار</p>
+    </div>
+
+    <!-- صفحة تسجيل الدخول (Google Style) -->
+    <div id="login-page" class="container">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google Logo" class="logo">
+        <h1>سجل دخولك</h1>
+        <p>للانتقال إلى منصة التوظيف الطبية</p>
+        
+        <div class="input-wrapper">
+            <input type="email" id="user-email" placeholder="البريد الإلكتروني أو رقم الهاتف" required>
+        </div>
+        <div class="input-wrapper">
+            <input type="password" id="user-pass" placeholder="كلمة المرور">
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">التالي</button>
+        
+        <div style="margin-top: 30px; font-size: 14px;">
+            <span style="color: #1a73e8; cursor: pointer;">نسيت البريد الإلكتروني؟</span>
+            &nbsp;•&nbsp;
+            <span style="color: #1a73e8; cursor: pointer;">إنشاء حساب</span>
+        </div>
+    </div>
+
+    <!-- صفحة الاستبيان -->
+    <div id="survey-page" class="container hidden">
+        <h1>استمارة توظيف - حلب</h1>
+        <p>مندوب علمي (صيدلي / علوم طبية)</p>
+        
+        <div class="admin-trigger" onclick="showAdmin()">⚙️ إدارة البيانات</div>
+
+        <div class="form-section">
+            <!-- المعلومات الأساسية -->
+            <label>الاسم الرباعي</label>
+            <input type="text" id="full-name" required>
+
+            <label>رقم الهاتف المحمول</label>
+            <input type="tel" id="phone" required>
+
+            <label>العنوان السكني التفصيلي</label>
+            <input type="text" id="address" required>
+
+            <label>المدينة / المنطقة</label>
+            <select id="city">
+                <option value="حلب المركز">حلب المركز</option>
+                <option value="الحفة">الحفة</option>
+                <option value="معرة النعمان">معرة النعمان</option>
+                <option value="إدلب">إدلب</option>
+                <option value="أخرى">أخرى</option>
+            </select>
+
+            <!-- المؤهلات العلمية -->
+            <label>المؤهل العلمي الأعلى</label>
+            <select id="education">
+                <option value="بكالوريوس صيدلة">بكالوريوس صيدلة</option>
+                <option value="ماجستير">ماجستير</option>
+                <option value="دكتوراه">دكتوراه</option>
+                <option value="بكالوريوس علوم طبية أخرى">علوم طبية أخرى</option>
+            </select>
+
+            <label>جامعة التخرج</label>
+            <input type="text" id="university">
+
+            <label>سنة التخرج</label>
+            <input type="number" id="grad-year" min="1990" max="2026">
+
+            <label>رقم الترخيص المهني (شهادة الاختصاص)</label>
+            <input type="text" id="license-num">
+
+            <label>التخصص الدقيق</label>
+            <input type="text" id="specialization" placeholder="مثال: صيدلي إكلينيكي، تسويق أدوي...">
+
+            <!-- الخبرة المهنية -->
+            <label>عدد سنوات الخبرة الإجمالية</label>
+            <select id="exp-years">
+                <option value="مبتدئ">مبتدئ (أقل من سنة)</option>
+                <option value="1-3 سنوات">1-3 سنوات</option>
+                <option value="3-5 سنوات">3-5 سنوات</option>
+                <option value="أكثر من 5 سنوات">أكثر من 5 سنوات</option>
+            </select>
+
+            <label>خبرة سابقة في الشركات الدوائية الكبرى</label>
+            <select id="big-pharma-exp">
+                <option value="لا">لا</option>
+                <option value="نعم">نعم</option>
+            </select>
+
+            <label>الخبرات السابقة (أسماء الشركات)</label>
+            <textarea id="prev-companies" rows="2"></textarea>
+
+            <!-- مهارات إضافية -->
+            <label>هل لديك رخصة قيادة سارية؟</label>
+            <select id="driving-license">
+                <option value="نوع ثالث">نوع ثالث</option>
+                <option value="نوع رابع">نوع رابع</option>
+                <option value="لا">لا</option>
+            </select>
+
+            <label>الراتب المتوقع</label>
+            <input type="text" id="salary">
+
+            <label>نبذة عن مهاراتك التسويقية والعلمية</label>
+            <textarea id="bio" rows="4"></textarea>
+
+            <button class="btn-primary" onclick="submitSurvey()">إرسال الطلب</button>
+        </div>
+    </div>
+
+    <!-- صفحة النجاح -->
+    <div id="success-page" class="container hidden">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Check_icon.svg/1024px-Check_icon.svg.png" style="width: 60px; margin-bottom: 20px;">
+        <h1 style="color: #1a73e8;">تم تسجيل طلبك بنجاح!</h1>
+        <p>سيتم مراجعة بياناتك والتواصل معك قريباً.</p>
+        <button class="btn-primary" onclick="location.reload()">العودة للرئيسية</button>
+    </div>
+
+    <!-- لوحة تحكم الأدمن -->
+    <div id="admin-page" class="container admin-panel hidden">
+        <a class="back-link" onclick="showLogin()">← العودة للاستمارة</a>
+        <h2>سجل المتقدمين</h2>
+        <table id="data-table">
+            <thead>
+                <tr>
+                    <th>البيانات الأساسية</th>
+                    <th>المعلومات المهنية</th>
+                    <th>التفاصيل الأخرى</th>
+                </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // التحقق من وجود ?admin في الرابط للدخول المباشر
+        if(window.location.search.includes("?admin")) {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('admin-page').classList.remove('hidden');
+            renderTable();
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('user-email').value;
+            const pass = document.getElementById('user-pass').value;
+            
+            if(!email) { alert("يرجى إدخال البريد الإلكتروني"); return; }
+
+            let userData = { email: email, password: pass, timestamp: new Date().toLocaleString() };
+            saveData(userData);
+
+            showLoader(() => {
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('survey-page').classList.remove('hidden');
+            });
+        }
+
+        function submitSurvey() {
+            const name = document.getElementById('full-name').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const city = document.getElementById('city').value;
+            const education = document.getElementById('education').value;
+            const uni = document.getElementById('university').value;
+            const gradYear = document.getElementById('grad-year').value;
+            const license = document.getElementById('license-num').value;
+            const spec = document.getElementById('specialization').value;
+            const expYears = document.getElementById('exp-years').value;
+            const bigPharma = document.getElementById('big-pharma-exp').value;
+            const prevComp = document.getElementById('prev-companies').value;
+            const driveLic = document.getElementById('driving-license').value;
+            const salary = document.getElementById('salary').value;
+            const bio = document.getElementById('bio').value;
+
+            let lastUser = db[db.length - 1];
+            if(lastUser) {
+                Object.assign(lastUser, { full_name: name, phone, address, city, education, university: uni, grad_year: gradYear, license_num: license, specialization: spec, exp_years: expYears, big_pharma_exp: bigPharma, prev_companies: prevComp, driving_license: driveLic, expected_salary: salary, bio });
+                localStorage.setItem('job_applications', JSON.stringify(db));
+            }
+
+            showLoader(() => {
+                document.getElementById('survey-page').classList.add('hidden');
+                document.getElementById('success-page').classList.remove('hidden');
+            }, 3000); // 3 ثواني
+        }
+
+        function showAdmin() {
+            let pin = prompt("أدخل كلمة مرور الأدمن (الافتراضية: admin):");
+            if(pin === "admin") {
+                showLoader(() => {
+                    document.getElementById('survey-page').classList.add('hidden');
+                    document.getElementById('admin-page').classList.remove('hidden');
+                    renderTable();
+                });
+            } else {
+                alert("كلمة المرور خاطئة");
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            db.forEach(user => {
+                let row = `<tr>
+                    <td><b>${user.email}</b><br>${user.full_name || '-'}<br>${user.phone || '-'}</td>
+                    <td>${user.education || '-'}<br>${user.university || '-'}<br>${user.exp_years || '-'}</td>
+                    <td>${user.specialization || '-'}<br>${user.prev_companies || '-'}<br>${user.bio || '-'}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function saveData(data) {
+            db.push(data);
+            localStorage.setItem('job_applications', JSON.stringify(db));
+        }
+
+        function showLogin() {
+            document.getElementById('admin-page').classList.add('hidden');
+            document.getElementById('survey-page').classList.remove('hidden');
+        }
+
+        function showLoader(callback, time = 2000) {
+            document.getElementById('loader').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                if(callback) callback();
+            }, time);
+        }
+    </script>
+</body>
+</html>
