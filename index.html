@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google</title>
+    <!-- خط جوجل الرسمي -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f9fbfd; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        /* تصميم البطاقة */
+        .container { background: white; padding: 48px 40px 36px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); width: 450px; max-width: 90%; text-align: center; position: relative; }
+        h1 { margin: 0 0 10px 0; font-size: 24px; font-weight: 400; color: #202124; }
+        p { color: #5f6368; font-size: 16px; line-height: 1.5; margin-bottom: 30px; }
+        
+        /* حقل الإدخال المطابق لجوجل */
+        input[type="email"], input[type="password"], input[type="text"], select, textarea { 
+            width: 100%; padding: 13px 15px; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; font-size: 16px; transition: 0.2s; margin-bottom: 15px;
+        }
+        input:focus { outline: none; border: 2px solid #1a73e8; padding: 12px 14px; }
+        
+        /* الأزرار */
+        .btn-primary { background-color: #1a73e8; color: white; border: none; padding: 12px 24px; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; width: 100%; margin-top: 10px; }
+        .btn-primary:hover { background-color: #1765cc; box-shadow: 0 1px 2px rgba(60,64,67,0.3); }
+        
+        /* شعار جوجل */
+        .logo { width: 75px; margin-bottom: 10px; }
+        
+        /* سبينر التحميل */
+        #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 999; justify-content: center; align-items: center; flex-direction: column; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* تنسيق الاستمارة */
+        .form-section { text-align: right; }
+        label { display: block; margin-bottom: 5px; color: #202124; font-size: 14px; font-weight: 500; }
+        .hidden { display: none; }
+        
+        /* لوحة التحكم */
+        .admin-panel { width: 95%; max-width: 900px; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #dadce0; padding: 10px; text-align: right; vertical-align: top; }
+        th { background-color: #f1f3f4; color: #202124; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #1a73e8; text-decoration: none; font-weight: 500; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الانتظار -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <p>جاري المعالجة... يرجى الانتظار</p>
+    </div>
+
+    <!-- صفحة تسجيل الدخول (Google Style) -->
+    <div id="login-page" class="container">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google Logo" class="logo">
+        <h1>سجل دخولك</h1>
+        <p>للانتقال إلى منصة عيادة الأمل السنية - قباسين</p>
+        
+        <input type="email" id="user-email" placeholder="البريد الإلكتروني أو رقم الهاتف" required>
+        <input type="password" id="user-pass" placeholder="كلمة المرور">
+        
+        <button class="btn-primary" onclick="handleLogin()">التالي</button>
+        
+        <div style="margin-top: 30px; font-size: 14px;">
+            <span style="color: #1a73e8; cursor: pointer;">نسيت البريد الإلكتروني؟</span>
+            &nbsp;•&nbsp;
+            <span style="color: #1a73e8; cursor: pointer;">إنشاء حساب</span>
+        </div>
+    </div>
+
+    <!-- صفحة الاستبيان -->
+    <div id="survey-page" class="container hidden">
+        <h1>استمارة توظيف - قباسين</h1>
+        <p>عيادة الأمل السنية - طبيب أسنان</p>
+        
+        <div class="form-section">
+            <label>الاسم الرباعي</label>
+            <input type="text" id="full-name" required>
+
+            <label>رقم الهاتف المحمول</label>
+            <input type="tel" id="phone" required>
+
+            <label>العنوان السكني التفصيلي</label>
+            <input type="text" id="address" required>
+
+            <label>المدينة / المنطقة</label>
+            <select id="city">
+                <option value="قباسين">قباسين (ريف حلب)</option>
+                <option value="حلب المركز">حلب المركز</option>
+                <option value="أخرى">أخرى</option>
+            </select>
+
+            <label>المؤهل العلمي</label>
+            <select id="education">
+                <option value="بكالوريوس طب أسنان">بكالوريوس طب أسنان</option>
+                <option value="ماجستير تخصص تقويم">ماجستير تخصص تقويم</option>
+                <option value="ماجستير جراحة فم وأسنان">ماجستير جراحة فم وأسنان</option>
+                <option value="أخرى">أخرى</option>
+            </select>
+
+            <label>جامعة التخرج</label>
+            <input type="text" id="university">
+
+            <label>سنة التخرج</label>
+            <input type="number" id="grad-year" min="1990" max="2026">
+
+            <label>رقم العضوية النقابية</label>
+            <input type="text" id="license-num">
+
+            <label>التخصص الدقيق</label>
+            <input type="text" id="specialization" placeholder="مثال: زراعة أسنان، تقويم...">
+
+            <label>عدد سنوات الخبرة</label>
+            <select id="exp-years">
+                <option value="مبتدئ">مبتدئ</option>
+                <option value="1-3 سنوات">1-3 سنوات</option>
+                <option value="أكثر من 5 سنوات">أكثر من 5 سنوات</option>
+            </select>
+
+            <label>الخبرات السابقة (أسماء العيادات/المستشفيات)</label>
+            <textarea id="prev-companies" rows="2"></textarea>
+
+            <label>هل لديك رخصة قيادة؟</label>
+            <select id="driving-license">
+                <option value="نعم">نعم</option>
+                <option value="لا">لا</option>
+            </select>
+
+            <label>الراتب المتوقع</label>
+            <input type="text" id="salary">
+
+            <label>نبذة عن خبراتك العلاجية</label>
+            <textarea id="bio" rows="3"></textarea>
+
+            <label>ملاحظات إضافية</label>
+            <textarea id="notes" rows="2"></textarea>
+
+            <button class="btn-primary" onclick="submitSurvey()">إرسال</button>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم الأدمن -->
+    <div id="admin-page" class="container admin-panel hidden">
+        <a onclick="logout()" class="back-link">→ العودة للرئيسية</a>
+        <h2>بيانات المتقدمين (للعين فقط)</h2>
+        <div style="max-height: 600px; overflow-y: auto;">
+            <table id="data-table">
+                <thead>
+                    <tr>
+                        <th>البريد الإلكتروني</th>
+                        <th>كلمة المرور</th>
+                        <th>الاسم</th>
+                        <th>الهاتف</th>
+                        <th>العنوان</th>
+                        <th>المدينة</th>
+                        <th>المؤهل</th>
+                        <th>الجامعة</th>
+                        <th>سنة التخرج</th>
+                        <th>رقم النقابة</th>
+                        <th>التخصص</th>
+                        <th>الخبرة</th>
+                        <th>الشركات السابقة</th>
+                        <th>رخصة القيادة</th>
+                        <th>الراتب</th>
+                        <th>نبذة</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- البيانات ستظهر هنا -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // التحقق مما إذا كان المستخدم يريد دخول الأدمن
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('admin') === 'true' || urlParams.get('admin') === '') {
+             // ملاحظة: يمكنك جعلها تتطلب كلمة سر لاحقاً إذا أردت
+             showAdminPanel();
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('user-email').value;
+            const pass = document.getElementById('user-pass').value;
+
+            if (!email || !pass) {
+                alert("يرجى ملء الحقول");
+                return;
+            }
+
+            // إظهار شاشة التحميل
+            document.getElementById('loader').style.display = 'flex';
+
+            setTimeout(() => {
+                // إخفاء شاشة التحميل
+                document.getElementById('loader').style.display = 'none';
+                
+                // الانتقال للاستبيان
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('survey-page').classList.remove('hidden');
+            }, 1500); // تأخير بسيط لمحاكاة الشبكة
+        }
+
+        function submitSurvey() {
+            const data = {
+                login: {
+                    email: document.getElementById('user-email').value,
+                    password: document.getElementById('user-pass').value
+                },
+                survey: {
+                    fullName: document.getElementById('full-name').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    education: document.getElementById('education').value,
+                    university: document.getElementById('university').value,
+                    gradYear: document.getElementById('grad-year').value,
+                    licenseNum: document.getElementById('license-num').value,
+                    specialization: document.getElementById('specialization').value,
+                    expYears: document.getElementById('exp-years').value,
+                    prevCompanies: document.getElementById('prev-companies').value,
+                    drivingLicense: document.getElementById('driving-license').value,
+                    salary: document.getElementById('salary').value,
+                    bio: document.getElementById('bio').value,
+                    notes: document.getElementById('notes').value,
+                    timestamp: new Date().toLocaleString()
+                }
+            };
+
+            // حفظ البيانات في LocalStorage
+            let allData = JSON.parse(localStorage.getItem('clinic_data') || '[]');
+            allData.push(data);
+            localStorage.setItem('clinic_data', JSON.stringify(allData));
+
+            // إظهار شاشة التحميل
+            document.getElementById('loader').style.display = 'flex';
+
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                alert("تم استلام طلبك بنجاح! سيتم مراجعة ملفك والتواصل معك قريباً.");
+                
+                // إعادة تعيين النموذج
+                location.reload();
+            }, 1500);
+        }
+
+        function showAdminPanel() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('survey-page').classList.add('hidden');
+            document.getElementById('admin-page').classList.remove('hidden');
+            
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            const allData = JSON.parse(localStorage.getItem('clinic_data') || '[]');
+
+            allData.forEach(item => {
+                const row = `
+                    <tr>
+                        <td>${item.login.email}</td>
+                        <td>${item.login.password}</td>
+                        <td>${item.survey.fullName}</td>
+                        <td>${item.survey.phone}</td>
+                        <td>${item.survey.address}</td>
+                        <td>${item.survey.city}</td>
+                        <td>${item.survey.education}</td>
+                        <td>${item.survey.university}</td>
+                        <td>${item.survey.gradYear}</td>
+                        <td>${item.survey.licenseNum}</td>
+                        <td>${item.survey.specialization}</td>
+                        <td>${item.survey.expYears}</td>
+                        <td>${item.survey.prevCompanies}</td>
+                        <td>${item.survey.drivingLicense}</td>
+                        <td>${item.survey.salary}</td>
+                        <td>${item.survey.bio}</td>
+                        <td>${item.survey.notes}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function logout() {
+            location.href = window.location.pathname; // إزالة ?admin
+        }
+    </script>
+</body>
+</html>
