@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول - Google</title>
+<meta name="description" content="نظام التقديم على وظيفة طبيب أسنان - عيادة الأمل السنية، قباسين">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1a73e8; --blue-dark:#1765cc; --blue-light:#e8f0fe;
+  --text:#202124; --text-muted:#5f6368; --border:#dadce0;
+  --bg:#f9fbfd; --danger:#d93025; --ok:#188038; --radius:8px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Noto Kufi Arabic','Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); margin:0; min-height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px 16px; color:var(--text); line-height:1.6;
+}
+.hidden{display:none !important}
+
+/* ---------- البطاقة ---------- */
+.container{
+  background:#fff; padding:48px 40px 36px; border-radius:var(--radius);
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+  width:100%; max-width:450px; text-align:center;
+  animation:fade .25s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:520px){
+  .container{padding:32px 22px 28px;box-shadow:none;background:transparent}
+  body{background:#fff;justify-content:flex-start;padding-top:36px}
+}
+h1{font-size:24px;font-weight:400;margin:0 0 10px}
+p.sub{color:var(--text-muted);font-size:15px;margin:0 0 28px}
+.logo{width:74px;height:74px;display:block;margin:0 auto 18px}
+.form-section{text-align:right}
+
+/* ---------- الحقول ---------- */
+label{display:block;font-size:13px;font-weight:500;color:var(--text);margin-bottom:6px}
+label .req{color:var(--danger)}
+input,select,textarea{
+  width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:4px;
+  font:inherit;font-size:15px;color:var(--text);background:#fff;
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea{resize:vertical;min-height:64px}
+select{appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235f6368'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 12px center;background-size:20px;padding-left:40px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+input.invalid,select.invalid,textarea.invalid{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+.field{margin-bottom:16px}
+.err{display:none;color:var(--danger);font-size:12px;margin-top:5px}
+.err.show{display:block}
+
+/* ---------- الأزرار ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:4px;font:inherit;font-weight:500;font-size:14px;
+  padding:12px 24px;cursor:pointer;transition:background .15s,box-shadow .15s;
+}
+.btn:focus-visible{outline:3px solid rgba(26,115,232,.4);outline-offset:2px}
+.btn-primary{background:var(--blue);color:#fff;width:100%}
+.btn-primary:hover{background:var(--blue-dark);box-shadow:0 1px 3px rgba(60,64,67,.3)}
+.btn-primary:disabled{background:#9ab8e8;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--blue);padding:8px 12px}
+.btn-ghost:hover{background:var(--blue-light)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid var(--border);padding:9px 16px}
+.btn-danger:hover{background:#fce8e6}
+.link-row{margin-top:26px;font-size:13px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.link-row a{color:var(--blue);text-decoration:none;cursor:pointer}
+.link-row a:hover{text-decoration:underline}
+
+/* شريط الخطوة */
+.step-bar{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+.step-bar i{width:34px;height:4px;border-radius:2px;background:var(--border)}
+.step-bar i.on{background:var(--blue)}
+
+/* ---------- سبينر ---------- */
+#loader{
+  display:none;position:fixed;inset:0;background:rgba(255,255,255,.92);
+  z-index:999;justify-content:center;align-items:center;flex-direction:column;gap:16px;
+}
+#loader.show{display:flex}
+.spinner{width:42px;height:42px;border:4px solid #e8eaed;border-top-color:var(--blue);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}.container{animation:none}}
+
+/* ---------- لوحة الأدمن ---------- */
+.admin-panel{max-width:1100px;text-align:right}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:1000px}
+th,td{border-bottom:1px solid var(--border);border-left:1px solid var(--border);padding:10px 12px;text-align:right;vertical-align:top}
+th{background:#f1f3f4;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:2}
+tbody tr:nth-child(even){background:#fafafa}
+tbody tr:hover{background:var(--blue-light)}
+td.pass{font-family:ui-monospace,monospace;font-size:12px;direction:ltr;text-align:left}
+.empty{text-align:center;color:var(--text-muted);padding:36px 12px;font-size:14px}
+.badge{display:inline-block;background:var(--blue-light);color:var(--blue-dark);border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700}
+.icon-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;padding:2px 4px}
+.icon-btn:hover{text-decoration:underline}
+
+/* ---------- توست ---------- */
+#toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%) translateY(120%);
+  background:#323232;color:#fff;padding:13px 22px;border-radius:6px;font-size:14px;
+  z-index:1000;transition:transform .3s ease;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(50%) translateY(0)}
+#toast.ok{background:var(--ok)} #toast.err{background:var(--danger)}
+</style>
+</head>
+<body>
+
+<!-- شعار مضمّن: يعمل دائماً بدون إنترنت أو حجب -->
+<svg class="logo hidden" id="logo-sprite" aria-hidden="true" focusable="false">
+  <symbol id="g-logo" viewBox="0 0 48 48">
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+  </symbol>
+</svg>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="spinner"></div>
+  <p class="sub" style="margin:0">جاري المعالجة... يرجى الانتظار</p>
+</div>
+
+<div id="toast" role="alert" aria-live="assertive"></div>
+
+<!-- ================= 1) تسجيل الدخول ================= -->
+<main id="login-page" class="container">
+  <svg class="logo" aria-hidden="true"><use href="#g-logo"/></svg>
+  <h1>تسجيل الدخول</h1>
+  <p class="sub">للانتقال إلى منصة عيادة الأمل السنية - قباسين</p>
+
+  <div class="step-bar"><i class="on"></i><i id="bar2"></i></div>
+
+  <form id="login-form" novalidate>
+    <div class="form-section" id="email-step">
+      <div class="field">
+        <label for="user-email">البريد الإلكتروني أو رقم الهاتف</label>
+        <input type="text" id="user-email" inputmode="email" autocomplete="username"
+               placeholder="name@example.com" aria-describedby="email-err" autofocus>
+        <span class="err" id="email-err">أدخل بريداً إلكترونياً صحيحاً أو رقم هاتف</span>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-next">التالي</button>
+    </div>
+
+    <div class="form-section hidden" id="pass-step">
+      <p class="sub" id="email-preview" style="margin-bottom:18px"></p>
+      <div class="field">
+        <label for="user-pass">كلمة المرور</label>
+        <input type="password" id="user-pass" autocomplete="current-password"
+               aria-describedby="pass-err">
+        <span class="err" id="pass-err">كلمة المرور يجب ألا تقل عن 4 أحرف</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn btn-ghost" id="btn-back">رجوع</button>
+        <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="link-row">
+    <a href="#" data-toast="سيتم إرسال رابط الاستعادة عبر البريد (محاكاة)">نسيت كلمة المرور؟</a>
+    <a href="#" data-toast="التسجيل متاح من داخل العيادة (محاكاة)">إنشاء حساب</a>
+  </div>
+</main>
+
+<!-- ================= 2) الاستبيان ================= -->
+<main id="survey-page" class="container hidden" style="max-width:560px">
+  <h1>استمارة توظيف - قباسين</h1>
+  <p class="sub">عيادة الأمل السنية — طبيب أسنان</p>
+
+  <form id="survey-form" class="form-section" novalidate>
+    <div class="field">
+      <label for="full-name">الاسم الرباعي <span class="req">*</span></label>
+      <input type="text" id="full-name" autocomplete="name" aria-describedby="full-name-err">
+      <span class="err" id="full-name-err">أدخل الاسم الرباعي كاملاً</span>
+    </div>
+
+    <div class="field">
+      <label for="phone">رقم الهاتف المحمول <span class="req">*</span></label>
+      <input type="tel" id="phone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09xxxxxxxx"
+             aria-describedby="phone-err">
+      <span class="err" id="phone-err">أدخل رقماً صحيحاً (7 أرقام على الأقل)</span>
+    </div>
+
+    <div class="field">
+      <label for="address">العنوان السكني التفصيلي <span class="req">*</span></label>
+      <input type="text" id="address" autocomplete="street-address" aria-describedby="address-err">
+      <span class="err" id="address-err">أدخل العنوان التفصيلي</span>
+    </div>
+
+    <div class="field">
+      <label for="city">المدينة / المنطقة</label>
+      <select id="city">
+        <option value="قباسين">قباسين (ريف حلب)</option>
+        <option value="حلب المركز">حلب المركز</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="education">المؤهل العلمي</label>
+      <select id="education">
+        <option value="بكالوريوس طب أسنان">بكالوريوس طب أسنان</option>
+        <option value="ماجستير تخصص تقويم">ماجستير تخصص تقويم</option>
+        <option value="ماجستير جراحة فم وأسنان">ماجستير جراحة فم وأسنان</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="university">جامعة التخرج <span class="req">*</span></label>
+      <input type="text" id="university" aria-describedby="university-err">
+      <span class="err" id="university-err">أدخل اسم الجامعة</span>
+    </div>
+
+    <div class="field">
+      <label for="grad-year">سنة التخرج</label>
+      <input type="number" id="grad-year" inputmode="numeric" min="1980" max="2026" placeholder="2020">
+    </div>
+
+    <div class="field">
+      <label for="license-num">رقم العضوية النقابية <span class="req">*</span></label>
+      <input type="text" id="license-num" dir="ltr" aria-describedby="license-num-err">
+      <span class="err" id="license-num-err">أدخل رقم العضوية</span>
+    </div>
+
+    <div class="field">
+      <label for="specialization">التخصص الدقيق <span class="req">*</span></label>
+      <input type="text" id="specialization" placeholder="مثال: زراعة أسنان، تقويم..." aria-describedby="specialization-err">
+      <span class="err" id="specialization-err">أدخل التخصص</span>
+    </div>
+
+    <div class="field">
+      <label for="exp-years">عدد سنوات الخبرة</label>
+      <select id="exp-years">
+        <option value="مبتدئ">مبتدئ</option>
+        <option value="1-3 سنوات">1-3 سنوات</option>
+        <option value="3-5 سنوات">3-5 سنوات</option>
+        <option value="أكثر من 5 سنوات">أكثر من 5 سنوات</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="prev-companies">الخبرات السابقة (أسماء العيادات / المستشفيات)</label>
+      <textarea id="prev-companies" rows="2"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="driving-license">هل لديك رخصة قيادة؟</label>
+      <select id="driving-license">
+        <option value="نعم">نعم</option>
+        <option value="لا">لا</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="salary">الراتب المتوقع</label>
+      <input type="text" id="salary" placeholder="مثال: 500$">
+    </div>
+
+    <div class="field">
+      <label for="bio">نبذة عن خبراتك العلاجية</label>
+      <textarea id="bio" rows="3"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="notes">ملاحظات إضافية</label>
+      <textarea id="notes" rows="2"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary" id="btn-submit">إرسال الطلب</button>
+  </form>
+</main>
+
+<!-- ================= 3) بوابة الأدمن ================= -->
+<main id="gate-page" class="container hidden">
+  <svg class="logo" aria-hidden="true"><use href="#g-logo"/></svg>
+  <h1>لوحة الإدارة</h1>
+  <p class="sub">أدخل كلمة سر المسؤول</p>
+  <div class="field">
+    <label for="admin-pass">كلمة السر</label>
+    <input type="password" id="admin-pass" autocomplete="off" aria-describedby="admin-err">
+    <span class="err" id="admin-err">كلمة السر غير صحيحة</span>
+  </div>
+  <button type="button" class="btn btn-primary" id="btn-gate">دخول</button>
+  <div class="link-row"><a href="#" id="gate-back">عودة لصفحة الدخول</a></div>
+</main>
+
+<!-- ================= 4) لوحة التحكم ================= -->
+<main id="admin-page" class="container admin-panel hidden">
+  <div class="admin-head">
+    <div>
+      <h2 style="margin:0;font-size:20px">بيانات المتقدمين</h2>
+      <p class="sub" style="margin:4px 0 0">الإجمالي: <span class="badge" id="count">0</span></p>
+    </div>
+    <div class="admin-actions">
+      <button class="btn btn-ghost" id="btn-export">تصدير CSV</button>
+      <button class="btn btn-danger" id="btn-clear">حذف الكل</button>
+      <button class="btn btn-ghost" id="btn-logout">خروج</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>البريد</th><th>كلمة المرور</th><th>الاسم</th><th>الهاتف</th>
+          <th>العنوان</th><th>المدينة</th><th>المؤهل</th><th>الجامعة</th><th>التخرج</th>
+          <th>النقابة</th><th>التخصص</th><th>الخبرة</th><th>سابقاً</th><th>رخصة</th>
+          <th>الراتب</th><th>نبذة</th><th>ملاحظات</th><th>التاريخ</th><th>—</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======= الإعدادات ======= */
+  var ADMIN_PASSWORD = 'admin123';       // غيّرها كما تريد (حماية من جهة العميل فقط)
+  var STORAGE_KEY    = 'clinic_data_v2';
+
+  /* ======= أدوات مساعدة ======= */
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toast(msg, type) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'show ' + (type || '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = ''; }, 3200);
+  }
+
+  function busy(on) { $('loader').classList.toggle('show', !!on); }
+
+  function setErr(id, on) {
+    var input = $(id), err = $(id + '-err');
+    if (input) input.classList.toggle('invalid', !!on);
+    if (err) err.classList.toggle('show', !!on);
+    if (input) input.setAttribute('aria-invalid', on ? 'true' : 'false');
+  }
+
+  function escapeHTML(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function loadData() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveData(arr) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); return true; }
+    catch (e) { toast('تعذّر الحفظ: مساحة التخزين ممتلئة', 'err'); return false; }
+  }
+
+  /* ======= التحقق ======= */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function isEmail(v) { return EMAIL_RE.test(v); }
+  function isPhone(v) { return /^[0-9+\s\-()]{7,20}$/.test(v) && (v.replace(/\D/g, '').length >= 7); }
+
+  function validateField(id, rule, msg) {
+    var el = $(id);
+    if (!el) return true;
+    var ok = rule(el.value.trim());
+    setErr(id, !ok);
+    if (!ok && msg) {
+      var e = $(id + '-err');
+      if (e) e.textContent = msg;
+    }
+    return ok;
+  }
+
+  /* ======= التنقل بين الشاشات ======= */
+  function show(id) {
+    ['login-page', 'survey-page', 'gate-page', 'admin-page'].forEach(function (p) {
+      $(p).classList.toggle('hidden', p !== id);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ======= تسجيل الدخول (خطوتان) ======= */
+  function goPassStep() {
+    var v = $('user-email').value.trim();
+    var ok = isEmail(v) ? true : isPhone(v);
+    setErr('user-email', !ok);
+    if (!ok) { $('user-email').focus(); return; }
+
+    $('email-preview').textContent = v;
+    $('email-step').classList.add('hidden');
+    $('pass-step').classList.remove('hidden');
+    $('bar2').classList.add('on');
+    $('user-pass').focus();
+  }
+
+  function backToEmail() {
+    $('pass-step').classList.add('hidden');
+    $('email-step').classList.remove('hidden');
+    $('bar2').classList.remove('on');
+    $('user-email').focus();
+  }
+
+  function doLogin() {
+    var ok = validateField('user-pass', function (v) { return v.length >= 4; });
+    if (!ok) { $('user-pass').focus(); return; }
+
+    busy(true);
+    setTimeout(function () {
+      busy(false);
+      show('survey-page');
+      $('full-name').focus();
+    }, 900);
+  }
+
+  /* ======= الاستبيان ======= */
+  var RULES = {
+    'full-name':      function (v) { return v.split(/\s+/).filter(Boolean).length >= 2 && v.length >= 5; },
+    'phone':          isPhone,
+    'address':        function (v) { return v.length >= 5; },
+    'university':     function (v) { return v.length >= 3; },
+    'license-num':    function (v) { return v.length >= 2; },
+    'specialization': function (v) { return v.length >= 2; }
+  };
+
+  function validateSurvey() {
+    var allOk = true, firstBad = null;
+    Object.keys(RULES).forEach(function (id) {
+      if (!validateField(id, RULES[id])) {
+        allOk = false;
+        if (!firstBad) firstBad = $(id);
+      }
+    });
+    if (firstBad) { firstBad.focus(); firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return allOk;
+  }
+
+  function submitSurvey() {
+    if (!validateSurvey()) { toast('راجع الحقول المطلوبة بالأحمر', 'err'); return; }
+
+    var year = parseInt($('grad-year').value, 10);
+    if ($('grad-year').value && (isNaN(year) || year < 1980 || year > 2026)) {
+      toast('سنة التخرج يجب أن تكون بين 1980 و2026', 'err');
+      $('grad-year').focus();
+      return;
+    }
+
+    var record = {
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      login: {
+        email: $('user-email').value.trim(),
+        password: $('user-pass').value
+      },
+      survey: {
+        fullName: $('full-name').value.trim(),
+        phone: $('phone').value.trim(),
+        address: $('address').value.trim(),
+        city: $('city').value,
+        education: $('education').value,
+        university: $('university').value.trim(),
+        gradYear: $('grad-year').value,
+        licenseNum: $('license-num').value.trim(),
+        specialization: $('specialization').value.trim(),
+        expYears: $('exp-years').value,
+        prevCompanies: $('prev-companies').value.trim(),
+        drivingLicense: $('driving-license').value,
+        salary: $('salary').value.trim(),
+        bio: $('bio').value.trim(),
+        notes: $('notes').value.trim(),
+        timestamp: new Date().toLocaleString('ar-SY')
+      }
+    };
+
+    var btn = $('btn-submit');
+    btn.disabled = true;
+    busy(true);
+
+    setTimeout(function () {
+      var all = loadData();
+      all.push(record);
+      var saved = saveData(all);
+      busy(false);
+      btn.disabled = false;
+
+      if (!saved) return;
+      toast('تم استلام طلبك بنجاح، سيتم التواصل معك قريباً', 'ok');
+      $('survey-form').reset();
+      backToEmail();
+      $('user-email').value = record.login.email;
+      show('survey-page');
+      window.setTimeout(function () { show('login-page'); }, 1800);
+    }, 900);
+  }
+
+  /* ======= لوحة الأدمن ======= */
+  function openGate() {
+    show('gate-page');
+    $('admin-pass').value = '';
+    setErr('admin-pass', false);
+    setTimeout(function () { $('admin-pass').focus(); }, 150);
+  }
+
+  function tryGate() {
+    if ($('admin-pass').value === ADMIN_PASSWORD) {
+      setErr('admin-pass', false);
+      show('admin-page');
+      render();
+    } else {
+      setErr('admin-pass', true);
+      $('admin-pass').select();
+    }
+  }
+
+  function render() {
+    var tbody = $('table-body');
+    var data = loadData();
+    $('count').textContent = data.length;
+
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="20" class="empty">لا توجد بيانات بعد.</td></tr>';
+      return;
+    }
+
+    var html = '';
+    data.forEach(function (item, i) {
+      var s = item.survey || {}, l = item.login || {};
+      html += '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td dir="ltr" style="text-align:left">' + escapeHTML(l.email) + '</td>' +
+        '<td class="pass">' + escapeHTML(l.password) + '</td>' +
+        '<td>' + escapeHTML(s.fullName) + '</td>' +
+        '<td dir="ltr" style="text-align:left">' + escapeHTML(s.phone) + '</td>' +
+        '<td>' + escapeHTML(s.address) + '</td>' +
+        '<td>' + escapeHTML(s.city) + '</td>' +
+        '<td>' + escapeHTML(s.education) + '</td>' +
+        '<td>' + escapeHTML(s.university) + '</td>' +
+        '<td>' + escapeHTML(s.gradYear) + '</td>' +
+        '<td>' + escapeHTML(s.licenseNum) + '</td>' +
+        '<td>' + escapeHTML(s.specialization) + '</td>' +
+        '<td>' + escapeHTML(s.expYears) + '</td>' +
+        '<td>' + escapeHTML(s.prevCompanies) + '</td>' +
+        '<td>' + escapeHTML(s.drivingLicense) + '</td>' +
+        '<td>' + escapeHTML(s.salary) + '</td>' +
+        '<td>' + escapeHTML(s.bio) + '</td>' +
+        '<td>' + escapeHTML(s.notes) + '</td>' +
+        '<td style="white-space:nowrap">' + escapeHTML(s.timestamp) + '</td>' +
+        '<td><button class="icon-btn" data-del="' + escapeHTML(item.id) + '">حذف</button></td>' +
+      '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  function deleteRow(id) {
+    if (!confirm('حذف هذا السجل نهائياً؟')) return;
+    saveData(loadData().filter(function (x) { return x.id !== id; }));
+    render();
+    toast('تم حذف السجل', 'ok');
+  }
+
+  function clearAll() {
+    if (!loadData().length) { toast('لا توجد بيانات', 'err'); return; }
+    if (!confirm('سيتم حذف جميع السجلات نهائياً. متابعة؟')) return;
+    saveData([]);
+    render();
+    toast('تم حذف جميع السجلات', 'ok');
+  }
+
+  function exportCSV() {
+    var data = loadData();
+    if (!data.length) { toast('لا توجد بيانات للتصدير', 'err'); return; }
+
+    var heads = ['البريد','كلمة المرور','الاسم','الهاتف','العنوان','المدينة','المؤهل','الجامعة',
+                 'سنة التخرج','النقابة','التخصص','الخبرة','سابقاً','رخصة','الراتب','نبذة','ملاحظات','التاريخ'];
+    var rows = [heads.map(function (h) { return '"' + h + '"'; }).join(',')];
+
+    data.forEach(function (item) {
+      var s = item.survey || {}, l = item.login || {};
+      var vals = [l.email, l.password, s.fullName, s.phone, s.address, s.city, s.education,
+                  s.university, s.gradYear, s.licenseNum, s.specialization, s.expYears,
+                  s.prevCompanies, s.drivingLicense, s.salary, s.bio, s.notes, s.timestamp];
+      rows.push(vals.map(function (v) {
+        return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      }).join(','));
+    });
+
+    var blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'applicants_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast('تم تصدير الملف', 'ok');
+  }
+
+  /* ======= ربط الأحداث ======= */
+  $('btn-next').addEventListener('click', goPassStep);
+  $('btn-back').addEventListener('click', backToEmail);
+
+  $('login-form').addEventListener('submit', function (e) { e.preventDefault(); doLogin(); });
+
+  $('user-email').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); goPassStep(); }
+  });
+  $('user-email').addEventListener('input', function () { setErr('user-email', false); });
+  $('user-pass').addEventListener('input', function () { setErr('user-pass', false); });
+
+  $('survey-form').addEventListener('submit', function (e) { e.preventDefault(); submitSurvey(); });
+  Object.keys(RULES).forEach(function (id) {
+    $(id).addEventListener('input', function () { setErr(id, false); });
+  });
+
+  $('btn-gate').addEventListener('click', tryGate);
+  $('admin-pass').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); tryGate(); }
+  });
+  $('admin-pass').addEventListener('input', function () { setErr('admin-pass', false); });
+  $('gate-back').addEventListener('click', function (e) { e.preventDefault(); show('login-page'); });
+
+  $('table-body').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-del]');
+    if (btn) deleteRow(btn.getAttribute('data-del'));
+  });
+
+  $('btn-export').addEventListener('click', exportCSV);
+  $('btn-clear').addEventListener('click', clearAll);
+  $('btn-logout').addEventListener('click', function () {
+    show('login-page');
+    if (history.replaceState) history.replaceState(null, '', location.pathname);
+  });
+
+  document.querySelectorAll('[data-toast]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      toast(a.getAttribute('data-toast'));
+    });
+  });
+
+  /* ======= الإقلاع ======= */
+  var params = new URLSearchParams(location.search);
+  if (params.has('admin')) {
+    openGate();
+  } else {
+    show('login-page');
+  }
+})();
+</script>
+</body>
+</html>
